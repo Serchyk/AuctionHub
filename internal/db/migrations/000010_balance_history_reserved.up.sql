@@ -1,0 +1,1 @@
+ALTER TABLE balance_history ADD COLUMN IF NOT EXISTS reserved_after DECIMAL(12,2) NOT NULL DEFAULT 0;

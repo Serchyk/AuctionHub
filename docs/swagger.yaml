@@ -1,0 +1,741 @@
+basePath: /api
+definitions:
+  handler.authRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  handler.bidRequest:
+    properties:
+      amount:
+        type: number
+    type: object
+  handler.depositRequest:
+    properties:
+      amount:
+        type: number
+    type: object
+  handler.refreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    type: object
+  handler.saveTelegramRequest:
+    properties:
+      telegram:
+        type: string
+    type: object
+  models.Bid:
+    properties:
+      amount:
+        type: number
+      created_at:
+        type: string
+      id:
+        type: integer
+      lot_id:
+        type: integer
+      user_id:
+        type: integer
+    type: object
+  models.Lot:
+    properties:
+      auction_type:
+        type: string
+      base_price:
+        type: number
+      buyer_id:
+        type: integer
+      created_at:
+        type: string
+      current_price:
+        type: number
+      description:
+        type: string
+      duration_minutes:
+        type: integer
+      end_time:
+        type: string
+      floor_price:
+        type: number
+      id:
+        type: integer
+      images:
+        items:
+          type: string
+        type: array
+      owner_id:
+        type: integer
+      status:
+        type: string
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  models.User:
+    properties:
+      balance:
+        type: number
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      reserved:
+        type: number
+      role:
+        type: string
+      telegram:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: 'Online auction platform API: authentication, lots, bidding, balance
+    and Telegram integration.'
+  title: AuctionHub API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.authRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Log in and obtain tokens
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.refreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Revoke a refresh token
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Refresh payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.refreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Exchange a refresh token for a new access token
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Registration payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.authRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register a new account
+      tags:
+      - auth
+  /lots:
+    get:
+      parameters:
+      - description: Search by title
+        in: query
+        name: search
+        type: string
+      - description: Filter by status (active/sold/expired/canceled)
+        in: query
+        name: status
+        type: string
+      - description: Filter by auction type (fixed/dutch/english)
+        in: query
+        name: auction_type
+        type: string
+      - description: Filter by owner user ID
+        in: query
+        name: owner
+        type: integer
+      - description: Filter by buyer user ID
+        in: query
+        name: buyer
+        type: integer
+      - description: Page number (1-based)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: List lots with filters
+      tags:
+      - lots
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Lot metadata JSON (title, description, base_price, auction_type,
+          floor_price, duration_minutes)
+        in: formData
+        name: lot
+        required: true
+        type: string
+      - description: Images (jpg/png/webp, up to 10)
+        in: formData
+        name: images
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.Lot'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create a new lot
+      tags:
+      - lots
+  /lots/{id}:
+    delete:
+      parameters:
+      - description: Lot ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete a lot
+      tags:
+      - lots
+    get:
+      parameters:
+      - description: Lot ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Lot'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get a lot by ID
+      tags:
+      - lots
+    put:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Lot ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Lot metadata JSON (title, description, base_price)
+        in: formData
+        name: lot
+        type: string
+      - description: JSON array of image paths to remove
+        in: formData
+        name: remove_images
+        type: string
+      - description: New images (jpg/png/webp, up to 10)
+        in: formData
+        name: images
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Lot'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "403":
+          description: Forbidden
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update a lot
+      tags:
+      - lots
+  /lots/{id}/bid:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Lot ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Bid payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.bidRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Place a bid on an auction lot
+      tags:
+      - lots
+  /lots/{id}/bids:
+    get:
+      parameters:
+      - description: Lot ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Bid'
+            type: array
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List bids for a lot
+      tags:
+      - lots
+  /lots/{id}/buy:
+    post:
+      parameters:
+      - description: Lot ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Idempotency-Key to deduplicate retries
+        in: header
+        name: Idempotency-Key
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "402":
+          description: Payment Required
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Buy a lot now (fixed / purchasable lots)
+      tags:
+      - lots
+  /me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.User'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get the current user profile
+      tags:
+      - users
+  /me/bids:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List the current user's bids
+      tags:
+      - lots
+  /me/deposit:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Deposit payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.depositRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Add funds to the balance
+      tags:
+      - users
+  /me/settings:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get the current user's settings
+      tags:
+      - users
+  /me/telegram:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Telegram payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.saveTelegramRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Save the Telegram handle for the current user
+      tags:
+      - users
+  /me/telegram/link:
+    post:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Generate a one-time Telegram link token
+      tags:
+      - users
+  /me/transactions:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List the current user's balance transactions
+      tags:
+      - lots
+  /ws/lot/{id}:
+    get:
+      parameters:
+      - description: Lot ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "101":
+          description: WebSocket upgrade
+          schema:
+            type: string
+      summary: Live lot updates (WebSocket)
+      tags:
+      - lots
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

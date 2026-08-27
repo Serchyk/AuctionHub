@@ -1,0 +1,7 @@
+Dockerfile
+docker-compose.yml
+.git
+static/lots/*
+tmp/
+bin/
+*.exe

@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN tg_lang TEXT NOT NULL DEFAULT 'ru';

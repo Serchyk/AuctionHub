@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root,
+:root.theme-dark {
+  --bg: #0b0e1a;
+  --surface: #181c2f;
+  --surface-2: #20253c;
+  --surface-hover: #262b45;
+  --bg-deep: #0f1322;
+  --border: #2a3050;
+  --border-muted: #3a4063;
+  --border-muted-hover: #4a527a;
+  --text: #e7e9f3;
+  --text-2: #aeb3d0;
+  --text-muted: #9aa0b5;
+  --primary: #6c8cff;
+  --primary-2: #8a5cff;
+  --success: #4ade80;
+  --danger: #ff6b6b;
+}
+
+:root.theme-light {
+  --bg: #f4f5fa;
+  --surface: #ffffff;
+  --surface-2: #eef0f6;
+  --surface-hover: #e6e9f2;
+  --bg-deep: #e9ecf3;
+  --border: #d7dbe8;
+  --border-muted: #c2c8da;
+  --border-muted-hover: #aab2cc;
+  --text: #1c2233;
+  --text-2: #4a5170;
+  --text-muted: #6b7280;
+  --primary: #4f6bff;
+  --primary-2: #7c4dff;
+  --success: #16a34a;
+  --danger: #ef4444;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+/* Unified select styling: remove the native arrow (which overflowed the box)
+   and draw a clean chevron inside with padding. */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239ca3af' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  padding-right: 2rem;
+}
+
+/* Primary button (Create lot / Deposit) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.7rem;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: filter 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+/* Green button (Deposit) */
+.btn-success {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.7rem;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: filter 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+}
+.btn-success:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+.btn-success:active {
+  transform: translateY(1px);
+}

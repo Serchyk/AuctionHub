@@ -1,0 +1,48 @@
+# ---- Dependencies ----
+node_modules/
+.pnp/
+.pnp.js
+
+# ---- Build output ----
+dist/
+build/
+web/dist/
+*.exe
+bin/
+tmp/
+
+# ---- Go ----
+# compiled binaries (module name: auctionhub)
+/auctionhub
+auctionhub.exe
+*.test
+*.out
+coverage/
+
+# ---- Environment ----
+.env
+.env.*
+!.env.example
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ---- Runtime uploads (generated, never commit) ----
+static/lots/*
+!static/lots/.gitkeep
+
+# ---- Editor / OS ----
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.sublime-*
+
+# ---- Tooling caches ----
+.vite/
+.cache/

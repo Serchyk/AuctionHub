@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "auctionhub",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "auctionhub",
+      "Username": "postgres",
+      "SSLMode": "prefer",
+      "Password": "postgres"
+    }
+  }
+}

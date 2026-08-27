@@ -1,0 +1,2 @@
+DROP INDEX IF EXISTS idx_lots_buyer;
+ALTER TABLE lots DROP COLUMN IF EXISTS buyer_id;

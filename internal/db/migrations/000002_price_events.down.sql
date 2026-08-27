@@ -1,0 +1,2 @@
+DROP FUNCTION IF EXISTS latest_price(BIGINT);
+DROP TABLE IF EXISTS price_events;

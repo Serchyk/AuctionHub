@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS tg_notify_log;
+
+ALTER TABLE users DROP COLUMN IF EXISTS tg_token;
+ALTER TABLE users DROP COLUMN IF EXISTS tg_chat_id;
+ALTER TABLE users DROP COLUMN IF EXISTS telegram;

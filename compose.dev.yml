@@ -1,0 +1,10 @@
+# Dev environment: runs the app via air with hot-reload and source mounting.
+# Usage:
+#   docker compose -f docker-compose.yml -f compose.dev.yml up --build
+services:
+  app:
+    command: ["air"]
+    volumes:
+      - ./:/app
+    environment:
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/auctionhub?sslmode=disable

@@ -1,0 +1,2 @@
+ALTER TABLE lots ADD COLUMN IF NOT EXISTS buyer_id BIGINT DEFAULT NULL;
+CREATE INDEX IF NOT EXISTS idx_lots_buyer ON lots(buyer_id);
